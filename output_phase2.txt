@@ -2,11 +2,11 @@
 =========================================
 PROGRAM TERMINATED
 =========================================
-EM : 5
-ERROR : OPERAND ERROR
+EM : 4
+ERROR : OPERATION CODE ERROR
 
 TTL : 50
 TLL : 5
-TTC : 1
+TTC : 0
 LLC : 0
 =========================================

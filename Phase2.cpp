@@ -204,8 +204,7 @@ int OS::AddressMap(int VA){
     }
 
     // Calculate Real Address: (Frame # * 10) + offset
-    int frame=(M[PTE][2]-'0')*10 +
-              (M[PTE][3]-'0');
+    int frame=(M[PTE][2]-'0')*10+(M[PTE][3]-'0');
 
     int RA=frame*10+(VA%10);
 

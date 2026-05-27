@@ -1,0 +1,230 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning}
+
+\geometry{margin=1in}
+
+% Code styling
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstset{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegray},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\begin{document}
+
+% --- TITLE PAGE ---
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    {\Huge \textbf{Operating System Simulator Project}\par}
+    \vspace{1.5cm}
+    
+    {\Large \textbf{Academic Project Report}\par}
+    \vspace{2cm}
+    
+    \textbf{Submitted By:}\par
+    \vspace{0.5cm}
+    {\Large \textbf{Viraj Ramesh Desai}\par}
+    \vspace{0.3cm}
+    PRN No.: \textbf{12520013}\par
+    Roll No.: \textbf{03}\par
+    Division: \textbf{SEDA-B}\par
+    
+    \vfill
+    
+    \textbf{Department of Computer Engineering}\par
+    \vspace{0.5cm}
+    \today
+\end{titlepage}
+
+\tableofcontents
+
+% --- CHAPTER 1: INTRODUCTION ---
+\chapter{Introduction}
+\section{Project Overview}
+The Operating System Simulator project is designed to emulate the core functionalities of a Master Operating System (MOS). It simulates the behavior of a CPU, memory, and the interaction between hardware and software components. The project is implemented in two distinct phases, moving from a simple sequential allocation model to a sophisticated paging-based memory management system.
+
+\section{Objectives}
+\begin{itemize}
+    \item To understand the Fetch-Decode-Execute cycle of a CPU.
+    \item To implement multi-programming features using Job Control Cards.
+    \item To simulate hardware interrupts (Service, Program, and Timer).
+    \item To implement Virtual Memory through Paging and Address Mapping.
+    \item To manage error conditions and program termination gracefully.
+\end{itemize}
+
+% --- CHAPTER 2: SYSTEM ARCHITECTURE ---
+\chapter{System Architecture}
+\section{CPU Organization}
+The simulated CPU consists of the following components:
+\begin{itemize}
+    \item \textbf{Instruction Register (IR)}: A 4-byte register that holds the current instruction being executed.
+    \item \textbf{General Purpose Register (R)}: A 4-byte register used for data manipulation and comparisons.
+    \item \textbf{Instruction Counter (IC)}: Stores the virtual address of the next instruction to be fetched.
+    \item \textbf{Condition Flag (C)}: A boolean flag used for branching logic (set by comparison instructions).
+\end{itemize}
+
+\section{Memory Structure}
+Memory is simulated as a two-dimensional character array.
+\begin{itemize}
+    \item \textbf{Phase 1}: 100 blocks, 4 bytes each (400 bytes total).
+    \item \textbf{Phase 2}: 300 blocks, 4 bytes each (1200 bytes total).
+\end{itemize}
+
+\section{Interrupt Mechanism}
+The simulator handles three types of interrupts:
+\begin{itemize}
+    \item \textbf{SI (Service Interrupt)}: Triggered by user instructions (Read, Write, Halt).
+    \item \textbf{PI (Program Interrupt)}: Triggered by hardware/software errors (Opcode error, Operand error, Page Fault).
+    \item \textbf{TI (Timer Interrupt)}: Triggered when the process exceeds its allocated time limit.
+\end{itemize}
+
+% --- CHAPTER 3: PHASE 1 IMPLEMENTATION ---
+\chapter{Phase 1: Basic OS Simulation}
+\section{Design Strategy}
+Phase 1 implements a simple machine where instructions and data are loaded sequentially into memory. It supports basic job control through specific markers.
+
+\section{Control Cards}
+\begin{itemize}
+    \item \textbf{\$AMJ}: Marks the start of a job. It initializes memory and resets registers.
+    \item \textbf{\$DTA}: Marks the start of the data section. It triggers the execution of the program.
+    \item \textbf{\$END}: Marks the end of a job.
+\end{itemize}
+
+\section{Instruction Set Architecture (ISA)}
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Opcode} & \textbf{Name} & \textbf{Description} \\ \hline
+GD & Get Data & Reads 10 blocks (40 bytes) into memory. \\ \hline
+PD & Put Data & Writes 10 blocks from memory to output. \\ \hline
+H & Halt & Terminates execution. \\ \hline
+LR & Load Reg & Loads data from memory to register R. \\ \hline
+SR & Store Reg & Stores register R contents to memory. \\ \hline
+CR & Compare & Compares R with memory; sets C flag. \\ \hline
+BT & Branch True & Jumps to address if C is true. \\ \hline
+\end{tabular}
+\caption{Phase 1 Instruction Set}
+\end{table}
+
+% --- CHAPTER 4: PHASE 2 IMPLEMENTATION ---
+\chapter{Phase 2: Advanced OS with Paging}
+\section{Virtual Memory and Paging}
+Phase 2 introduces a Page Table Register (PTR) and a Paging system. Virtual Addresses (0-99) are mapped to Real Addresses (0-299) using a Page Table stored in physical memory.
+
+\section{Address Mapping Logic}
+The process of translating a Virtual Address (VA) to a Real Address (RA) follows these steps:
+\begin{enumerate}
+    \item Calculate the Page Table Entry (PTE) index: $PTE = PTR + (VA / 10)$.
+    \item Check the presence bit in the PTE.
+    \item If the page is not in memory, trigger a Page Fault (PI=3).
+    \item If present, extract the Frame Number and calculate $RA = (Frame \times 10) + (VA \mod 10)$.
+\end{enumerate}
+
+\section{Process Control Block (PCB)}
+Each job is associated with a PCB that tracks critical metadata:
+\begin{itemize}
+    \item \textbf{TTL (Total Time Limit)}: Max instructions allowed.
+    \item \textbf{TLL (Total Line Limit)}: Max output lines allowed.
+    \item \textbf{TTC (Total Time Counter)}: Current instruction count.
+    \item \textbf{LLC (Line Limit Counter)}: Current output line count.
+\end{itemize}
+
+\section{Error Handling (EM Codes)}
+The system terminates with specific Error Messages:
+\begin{itemize}
+    \item \textbf{EM 0}: Normal Termination.
+    \item \textbf{EM 1}: Out of Data.
+    \item \textbf{EM 2}: Line Limit Exceeded.
+    \item \textbf{EM 3}: Time Limit Exceeded.
+    \item \textbf{EM 4}: Opcode Error.
+    \item \textbf{EM 5}: Operand Error.
+    \item \textbf{EM 6}: Invalid Page Fault.
+\end{itemize}
+
+% --- CHAPTER 5: WORKFLOW AND ALGORITHMS ---
+\chapter{Workflow and Algorithms}
+\section{Fetch-Decode-Execute Cycle}
+The simulation loop continues until a termination flag is set:
+\begin{enumerate}
+    \item \textbf{Fetch}: Retrieve 4 bytes from memory at the address indicated by IC.
+    \item \textbf{Decode}: Extract the opcode (first 2 bytes) and operand (last 2 bytes).
+    \item \textbf{Execute}: Perform the operation, update registers, and handle any interrupts via MOS.
+\end{enumerate}
+
+\section{Master Operating System (MOS)}
+The MOS routine is called whenever an interrupt (SI, PI, or TI) is detected. It decides whether to perform an I/O operation, load a new page (Page Fault handling), or terminate the process.
+
+% --- CHAPTER 6: IMPLEMENTATION STRATEGY ---
+\chapter{Implementation Strategy}
+\section{Language and Tools}
+The simulator is developed using \textbf{C++}, leveraging its efficient memory management and object-oriented features. The code structure is designed to be modular, with the \texttt{OS} class encapsulating all hardware and software simulation logic.
+
+\section{Core Data Structures}
+\begin{itemize}
+    \item \textbf{2D Character Array}: Used to simulate physical memory. Each row represents a memory block (4 bytes).
+    \item \textbf{Vectors and Lists}: Used to track allocated frames in Phase 2 to ensure no overlap and facilitate random allocation.
+    \item \textbf{Structs}: The PCB is implemented as a structure to group related process metadata.
+\end{itemize}
+
+\section{Debugging Features}
+The simulator includes a \textbf{Step Mode} and several display functions:
+\begin{itemize}
+    \item \texttt{displayMemory()}: Renders the entire memory state to the console.
+    \item \texttt{displayCPU()}: Shows the status of all registers and interrupt flags.
+    \item \texttt{displayPageTable()}: Visualizes the mapping of virtual pages to physical frames.
+\end{itemize}
+
+% --- CHAPTER 7: SAMPLE DATA AND RESULTS ---
+\chapter{Sample Data and Results}
+\section{Input Format}
+The simulator expects an input file (e.g., \texttt{input.txt}) containing Job Control Cards and instructions. Example:
+\begin{lstlisting}
+$AMJ000100030002
+GD10PD10H
+$DTA
+Sample Data for Read Instruction
+$END0001
+\end{lstlisting}
+
+\section{Expected Output}
+The output is written to a file and includes the processed data from memory, followed by a termination summary showing the state of the PCB and any error codes.
+
+% --- CHAPTER 8: CONCLUSION ---
+\chapter{Conclusion}
+The project successfully simulates a functional Operating System environment. Through the implementation of Phase 1 and Phase 2, the complexities of memory mapping, interrupt handling, and process state management were explored. The transition to a paging system demonstrates the efficiency of virtual memory in modern computing.
+
+\end{document}
